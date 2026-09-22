@@ -1,0 +1,7 @@
+[project]
+name = "finance-reconciliation-system"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.2", "numpy>=1.26"]
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
