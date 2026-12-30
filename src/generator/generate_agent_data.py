@@ -33,8 +33,8 @@ ERRORS = {
 }
 
 
-def build(seed: int = 7) -> dict[str, pd.DataFrame]:
-    rules = load_rules()
+def build(seed: int = 7, rules: dict | None = None) -> dict[str, pd.DataFrame]:
+    rules = rules or load_rules()
     rng = np.random.default_rng(seed)
     ids = [f"AG{i:04d}" for i in range(1, N_AGENTS + 1)]
     status = np.where(rng.random(N_AGENTS) < 0.08, "TERMINATED", "ACTIVE")
@@ -83,7 +83,8 @@ def build(seed: int = 7) -> dict[str, pd.DataFrame]:
 
     def pick(mask, n):
         pool = [i for i in np.flatnonzero(mask) if i not in taken]
-        chosen = rng.choice(pool, size=n, replace=False)
+        # e.g. no DEBT_NOT_OFFSET rows when the rules turn debt offset off
+        chosen = rng.choice(pool, size=min(n, len(pool)), replace=False) if pool else np.array([], dtype=int)
         taken.update(int(c) for c in chosen)
         return chosen
 

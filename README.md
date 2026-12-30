@@ -20,7 +20,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install "pandas>=2.2" "numpy>=1.26" "openpyxl>=3.1" "pytest>=8.0"
 python run_all.py                  # all steps, about 10 seconds
-python -m pytest -q                # 21 tests
+python -m pytest -q                # 23 tests
 ```
 
 Outputs land in `data/output/`: CSV files for each step, `finance.db` (SQLite) and `payment_ops_report.xlsx`.

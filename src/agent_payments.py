@@ -28,6 +28,7 @@ def expected_payments(commissions: pd.DataFrame, debts: pd.DataFrame, rules: dic
     as_of = pd.Timestamp(rules["as_of_date"])
     due = debts[pd.to_datetime(debts["due_date"]) <= as_of].groupby("agent_id")["amount"].sum()
     # one payment per agent: several commission rows are added up first, so debt is offset once
+    commissions = commissions.assign(agent_id=commissions["agent_id"].fillna("UNKNOWN"))
     e = commissions.groupby("agent_id", as_index=False)["gross_commission"].sum()
     e["exp_pit"] = [pit_withheld(g, rules) for g in e["gross_commission"]]
     available = e["gross_commission"] - e["exp_pit"]

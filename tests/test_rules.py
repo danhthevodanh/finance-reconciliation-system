@@ -81,3 +81,21 @@ def test_planted_errors_survive_for_any_seed():
         key = f["injected_errors"]
         assert (f["agent_payments"]["amount_paid"] > 0).all()
         assert set(key.loc[key["error"] != "MISSING_PAYMENT", "agent_id"]) <= paid_ids, seed
+
+
+def test_commission_with_no_agent_id_is_still_checked():
+    comm = pd.DataFrame({"agent_id": ["A", None], "gross_commission": [1_000_000, 800_000]})
+    exp = expected_payments(comm, pd.DataFrame(columns=["agent_id", "amount", "due_date"]), RULES)
+    paid = pd.DataFrame({"payment_id": ["P1"], "agent_id": ["A"], "amount_paid": [1_000_000],
+                         "pit_withheld": [0], "debt_offset": [0]})
+    r = check_payments(exp, paid, RULES).set_index("agent_id")
+    assert r.loc["UNKNOWN", "reason_code"] == "MISSING_PAYMENT"
+
+
+def test_generator_runs_with_debt_offset_turned_off():
+    import copy
+    from generator.generate_agent_data import build
+    rules = copy.deepcopy(RULES)
+    rules["debt"]["offset_against_commission"] = False
+    f = build(7, rules)
+    assert "DEBT_NOT_OFFSET" not in set(f["injected_errors"]["error"])
