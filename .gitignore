@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 data/raw/*.csv
 data/output/*.csv
+data/output/*.db
+data/output/*.xlsx
+data/output/*.jsonl

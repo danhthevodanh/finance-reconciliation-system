@@ -1,0 +1,27 @@
+# Data governance policy for the AI exception notes (src/ai_assist.py).
+#
+# The default is fully local: no AI at all, rule-based notes only.
+# "ollama" keeps data on this machine. "api" sends data to an outside
+# provider and is refused unless allow_external_ai is set to true here.
+
+[ai]
+provider = "none"            # none | ollama | api
+allow_external_ai = false    # must be true before any row leaves the machine
+max_rows_per_request = 50
+ollama_url = "http://localhost:11434"
+ollama_model = "qwen2.5:3b"
+api_url = "https://api.openai.com/v1/chat/completions"   # any OpenAI-compatible endpoint
+api_model = "gpt-4o-mini"
+api_key_env = "AI_API_KEY"   # the key is read from this environment variable, never from a file
+
+[columns]
+# Never sent to any model, local or external.
+restricted = ["agent_name", "bank_account", "tax_code", "phone", "message"]
+# Replaced by a stable token before sending; mapped back locally afterwards.
+pseudonymize = ["agent_id"]
+# Only these columns may be sent. Anything not listed is dropped.
+allowed = ["agent_id", "channel", "reason_code", "gross_commission", "exp_net", "paid_net",
+           "difference", "exp_pit", "paid_pit", "exp_offset", "paid_offset", "payments"]
+
+[audit]
+log_path = "data/output/ai_audit_log.jsonl"

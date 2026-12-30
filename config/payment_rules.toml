@@ -1,0 +1,20 @@
+# Rules for the agent commission payment run.
+#
+# These are EXAMPLE values for a demo on synthetic data. Before using this
+# for real payments, check the withholding rate and threshold against the
+# current Vietnamese personal income tax guidance and your company's policy.
+
+period = "2026-12"
+as_of_date = "2026-12-31"        # date used for debt ageing
+currency = "VND"
+
+[withholding]
+rate = 0.10                       # personal income tax withheld from commission
+threshold_vnd = 2_000_000         # withhold only when gross commission is at least this
+
+[debt]
+offset_against_commission = true  # recover outstanding agent debt from this month's commission
+aging_buckets = [30, 60, 90]       # gives 0-30, 31-60, 61-90 and 90+ days past due
+
+[tolerance]
+amount_vnd = 1                     # differences up to this are treated as rounding
