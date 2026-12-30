@@ -30,12 +30,20 @@ def run(con: sqlite3.Connection, name: str) -> pd.DataFrame:
 
 def main() -> dict[str, pd.DataFrame]:
     OUT.mkdir(parents=True, exist_ok=True)
-    con = load_db(OUT / "finance.db")
+    db = OUT / "finance.db"
+    outputs = [OUT / "reconciliation_results_sql.csv", OUT / "agent_payment_summary_sql.csv"]
+    for f in outputs:  # never leave last run's results next to a failed run
+        f.unlink(missing_ok=True)
     try:
-        recon = run(con, "reconcile.sql")
-        agents = run(con, "agent_payment_summary.sql")
-    finally:
-        con.close()
+        con = load_db(db)
+        try:
+            recon = run(con, "reconcile.sql")
+            agents = run(con, "agent_payment_summary.sql")
+        finally:
+            con.close()
+    except Exception:
+        db.unlink(missing_ok=True)
+        raise
     recon.to_csv(OUT / "reconciliation_results_sql.csv", index=False)
     agents.to_csv(OUT / "agent_payment_summary_sql.csv", index=False)
     print("SQL reconciliation:", recon["reconciliation_status"].value_counts().to_dict())

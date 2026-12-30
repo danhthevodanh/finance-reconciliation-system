@@ -1,5 +1,6 @@
--- Paid amounts per agent next to the commission system's figures.
--- A quick first check before the full rule-based comparison in Python.
+-- Agents with no payment or with more than one payment this period,
+-- next to the commission system's figures. Agents paid exactly once are
+-- left out on purpose; the full rule-based comparison is in Python.
 SELECT
     c.agent_id,
     c.gross_commission,

@@ -50,8 +50,12 @@ def remaining_debt(debts: pd.DataFrame, check: pd.DataFrame) -> pd.DataFrame:
 
 
 def age(debts: pd.DataFrame, agents: pd.DataFrame, rules: dict) -> pd.DataFrame:
+    if agents["agent_id"].duplicated().any():
+        raise ValueError("agents.csv has duplicate agent_id rows; fix the master file first")
     as_of = pd.Timestamp(rules["as_of_date"])
     d = debts.merge(agents[["agent_id", "channel", "status"]], on="agent_id", how="left")
+    d["channel"] = d["channel"].fillna("Unknown")
+    d["status"] = d["status"].fillna("UNKNOWN")
     d["days_past_due"] = (as_of - pd.to_datetime(d["due_date"])).dt.days
     d["aging_bucket"] = [bucket(x, rules["debt"]["aging_buckets"]) for x in d["days_past_due"]]
     return d

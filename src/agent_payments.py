@@ -27,7 +27,8 @@ OUT = ROOT / "data" / "output"
 def expected_payments(commissions: pd.DataFrame, debts: pd.DataFrame, rules: dict) -> pd.DataFrame:
     as_of = pd.Timestamp(rules["as_of_date"])
     due = debts[pd.to_datetime(debts["due_date"]) <= as_of].groupby("agent_id")["amount"].sum()
-    e = commissions[["agent_id", "gross_commission"]].copy()
+    # one payment per agent: several commission rows are added up first, so debt is offset once
+    e = commissions.groupby("agent_id", as_index=False)["gross_commission"].sum()
     e["exp_pit"] = [pit_withheld(g, rules) for g in e["gross_commission"]]
     available = e["gross_commission"] - e["exp_pit"]
     owed = e["agent_id"].map(due).fillna(0).astype(int)
@@ -38,6 +39,7 @@ def expected_payments(commissions: pd.DataFrame, debts: pd.DataFrame, rules: dic
 
 def check_payments(expected: pd.DataFrame, paid: pd.DataFrame, rules: dict) -> pd.DataFrame:
     tol = rules["tolerance"]["amount_vnd"]
+    paid = paid.assign(agent_id=paid["agent_id"].fillna("UNKNOWN"))  # a payment with no agent still gets a reason
     p = paid.groupby("agent_id").agg(
         payments=("payment_id", "count"),
         paid_net=("amount_paid", "sum"),
@@ -51,7 +53,7 @@ def check_payments(expected: pd.DataFrame, paid: pd.DataFrame, rules: dict) -> p
     r["difference"] = r["paid_net"] - r["exp_net"]
 
     def reason(x) -> str:
-        if pd.isna(x.gross_commission) or (x.gross_commission == 0 and x.payments > 0):
+        if x.gross_commission == 0 and x.payments > 0:
             return "UNEXPECTED_PAYMENT"
         if x.payments == 0:
             return "MATCHED" if x.exp_net == 0 else "MISSING_PAYMENT"

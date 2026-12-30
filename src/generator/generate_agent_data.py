@@ -1,7 +1,7 @@
 """Generate synthetic agent commission data with known payment errors.
 
-Every name, account number and tax code here is made up. Identifiers start
-with SYN- so nobody can mistake them for real records.
+Every name, account number and tax code here is made up. Bank accounts and
+tax codes start with SYN- so nobody can mistake them for real records.
 
 Files written to data/raw/:
 - agents.csv          agent master data (channel, status, bank account, tax code)
@@ -94,7 +94,7 @@ def build(seed: int = 7) -> dict[str, pd.DataFrame]:
     i_debt = pick(pay["debt_offset"] > 0, ERRORS["DEBT_NOT_OFFSET"])
     pay.loc[i_debt, "amount_paid"] += pay.loc[i_debt, "debt_offset"]
     pay.loc[i_debt, "debt_offset"] = 0
-    i_amt = pick(pay["amount_paid"] > 100_000, ERRORS["AMOUNT_MISMATCH"])
+    i_amt = pick(pay["amount_paid"] > 1_000_000, ERRORS["AMOUNT_MISMATCH"])  # stays positive after the change below
     pay.loc[i_amt, "amount_paid"] += rng.choice([-1, 1], len(i_amt)) * rng.integers(5, 500, len(i_amt)) * 1_000
     i_dup = pick(pay["amount_paid"] > 0, ERRORS["DUPLICATE_PAYMENT"])
     i_miss = pick(pay["amount_paid"] > 0, ERRORS["MISSING_PAYMENT"])

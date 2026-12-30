@@ -88,7 +88,8 @@ def main(argv: list[str] | None = None) -> pd.DataFrame:
 
     check = pd.read_csv(OUT / "agent_payment_check.csv")
     agents = pd.read_csv(ROOT / "data" / "raw" / "agents.csv")
-    exc = check[check["reason_code"] != "MATCHED"].merge(agents[["agent_id", "channel"]], on="agent_id")
+    exc = check[check["reason_code"] != "MATCHED"].merge(agents[["agent_id", "channel"]], on="agent_id", how="left")
+    exc["channel"] = exc["channel"].fillna("Unknown")  # keep exceptions for agents missing from the master file
     if provider == "none":
         audit(policy, provider, "", [], 0, "local rules only")
         notes = rule_notes(exc)

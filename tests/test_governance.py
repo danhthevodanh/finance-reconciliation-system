@@ -72,3 +72,14 @@ def test_local_model_only_sees_tokens_and_notes_map_back(tmp_path, monkeypatch):
 def test_rule_notes_need_no_model():
     notes = ai_assist.rule_notes(ROWS)
     assert notes.loc[0, "note"].startswith("Tax of 500,000 VND")
+
+
+def test_tokens_use_a_random_salt_unless_one_is_set(monkeypatch):
+    monkeypatch.delenv("AI_PSEUDO_SALT", raising=False)
+    a, _ = prepare(ROWS, POLICY)
+    b, _ = prepare(ROWS, POLICY)
+    assert a["agent_id"].tolist() != b["agent_id"].tolist()
+    monkeypatch.setenv("AI_PSEUDO_SALT", "team-secret")
+    c, _ = prepare(ROWS, POLICY)
+    d, _ = prepare(ROWS, POLICY)
+    assert c["agent_id"].tolist() == d["agent_id"].tolist()

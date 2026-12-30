@@ -20,7 +20,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install "pandas>=2.2" "numpy>=1.26" "openpyxl>=3.1" "pytest>=8.0"
 python run_all.py                  # all steps, about 10 seconds
-python -m pytest -q                # 16 tests
+python -m pytest -q                # 21 tests
 ```
 
 Outputs land in `data/output/`: CSV files for each step, `finance.db` (SQLite) and `payment_ops_report.xlsx`.
@@ -44,8 +44,8 @@ Outputs land in `data/output/`: CSV files for each step, `finance.db` (SQLite) a
 |---|---|---|
 | `TAX_NOT_WITHHELD` | 15 | +14,832,500 |
 | `AMOUNT_MISMATCH` | 12 | +503,000 |
-| `MISSING_PAYMENT` | 10 | −80,745,500 |
-| `DUPLICATE_PAYMENT` | 8 | +37,019,600 |
+| `MISSING_PAYMENT` | 10 | −81,528,500 |
+| `DUPLICATE_PAYMENT` | 8 | +32,089,400 |
 | `DEBT_NOT_OFFSET` | 6 | +40,465,200 |
 
 **Debt aging:** 356 million VND still owed after this month's offsets, 212 million of it more than 90 days past due. 20 terminated agents get a reminder draft.

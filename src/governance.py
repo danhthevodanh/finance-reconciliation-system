@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,7 +38,11 @@ def _token(value: str, salt: bytes) -> str:
 def prepare(df: pd.DataFrame, policy: dict, salt: bytes | None = None) -> tuple[pd.DataFrame, dict[str, str]]:
     """Return the rows that may be sent, and the token map kept on this machine."""
     cols = policy["columns"]
-    salt = salt or os.environ.get("AI_PSEUDO_SALT", "local-demo-salt").encode()
+    # A fixed salt would let anyone rebuild tokens for known IDs. Without AI_PSEUDO_SALT,
+    # use a random salt for this run only: the token map lives in memory and is not reused.
+    if salt is None:
+        env = os.environ.get("AI_PSEUDO_SALT")
+        salt = env.encode() if env else secrets.token_bytes(32)
     keep = [c for c in df.columns if c in cols["allowed"] and c not in cols["restricted"]]
     out = df[keep].head(policy["ai"]["max_rows_per_request"]).copy()
     mapping: dict[str, str] = {}
